@@ -1,0 +1,587 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:media="using:CommunityToolkit.WinUI.Media">
+
+    <ResourceDictionary.ThemeDictionaries>
+        <!-- ==================== DARK LIQUID GLASS ==================== -->
+        <ResourceDictionary x:Key="Dark">
+            <!-- Canvas & Ambient Mesh Orbs -->
+            <SolidColorBrush x:Key="AppCanvasTint" Color="#260A0F1A" />
+            <Color x:Key="MeshOrb1Color">#3A0A84FF</Color>
+            <Color x:Key="MeshOrb2Color">#345E5CE6</Color>
+            <Color x:Key="MeshOrb3Color">#2830D158</Color>
+            <Color x:Key="MeshOrb4Color">#24BF5AF2</Color>
+
+            <!-- True Frosted Acrylic Glass Card Surface -->
+            <AcrylicBrush
+                x:Key="GlassCardBrush"
+                TintColor="#1E2738"
+                TintOpacity="0.62"
+                TintLuminosityOpacity="0.52"
+                FallbackColor="#D91B2332" />
+
+            <!-- Elevated Hero Glass Card -->
+            <AcrylicBrush
+                x:Key="GlassHeroBrush"
+                TintColor="#242F44"
+                TintOpacity="0.68"
+                TintLuminosityOpacity="0.58"
+                FallbackColor="#E61E2738" />
+
+            <!-- Specular 1px Top/Left Light-Catch Border -->
+            <LinearGradientBrush x:Key="GlassSpecularBorder" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#66FFFFFF" Offset="0.0" />
+                <GradientStop Color="#22FFFFFF" Offset="0.35" />
+                <GradientStop Color="#12FFFFFF" Offset="0.7" />
+                <GradientStop Color="#2E88A8FF" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <!-- Subtle Inner Divider / Sub-item Surface -->
+            <SolidColorBrush x:Key="GlassSubSurface" Color="#18FFFFFF" />
+            <SolidColorBrush x:Key="GlassSubSurfaceHover" Color="#26FFFFFF" />
+            <SolidColorBrush x:Key="GlassDividerBrush" Color="#22FFFFFF" />
+            <SolidColorBrush x:Key="GlassRowHover" Color="#18FFFFFF" />
+
+            <!-- iOS Capsule Segmented Track & Active Pill -->
+            <SolidColorBrush x:Key="SegmentedTrackBrush" Color="#26FFFFFF" />
+            <LinearGradientBrush x:Key="SegmentedTrackBorder" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#55FFFFFF" Offset="0.0" />
+                <GradientStop Color="#22FFFFFF" Offset="0.5" />
+                <GradientStop Color="#30FFFFFF" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="SegmentedActiveBrush" Color="#48FFFFFF" />
+            <LinearGradientBrush x:Key="SegmentedActiveBorder" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#88FFFFFF" Offset="0.0" />
+                <GradientStop Color="#28FFFFFF" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="SegmentedHoverBrush" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="SegmentedActiveText" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="SegmentedInactiveText" Color="#C8E5ECF8" />
+
+            <!-- Titlebar Subtitle Badge -->
+            <SolidColorBrush x:Key="TitleBadgeBg" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="TitleBadgeBorder" Color="#34FFFFFF" />
+            <SolidColorBrush x:Key="TitleBadgeFg" Color="#E0EBF5FF" />
+
+            <!-- Typography -->
+            <SolidColorBrush x:Key="GlassTextPrimary" Color="#F5FFFFFF" />
+            <SolidColorBrush x:Key="GlassTextSecondary" Color="#C4E5ECF8" />
+            <SolidColorBrush x:Key="GlassTextTertiary" Color="#92C5D2E8" />
+
+            <!-- Badges & Pills -->
+            <SolidColorBrush x:Key="BadgeAdminBg" Color="#34FF9F0A" />
+            <SolidColorBrush x:Key="BadgeAdminBorder" Color="#66FF9F0A" />
+            <SolidColorBrush x:Key="BadgeAdminFg" Color="#FFFFC25C" />
+
+            <SolidColorBrush x:Key="BadgeSafeBg" Color="#2E30D158" />
+            <SolidColorBrush x:Key="BadgeSafeBorder" Color="#5530D158" />
+            <SolidColorBrush x:Key="BadgeSafeFg" Color="#FF63E686" />
+
+            <SolidColorBrush x:Key="BadgeInfoBg" Color="#2E0A84FF" />
+            <SolidColorBrush x:Key="BadgeInfoBorder" Color="#550A84FF" />
+            <SolidColorBrush x:Key="BadgeInfoFg" Color="#FF75B9FF" />
+
+            <SolidColorBrush x:Key="BadgeDangerBg" Color="#32FF453A" />
+            <SolidColorBrush x:Key="BadgeDangerBorder" Color="#66FF453A" />
+            <SolidColorBrush x:Key="BadgeDangerFg" Color="#FFFF7E76" />
+
+            <!-- Ring Track & Inner Disc -->
+            <SolidColorBrush x:Key="RingTrackBrush" Color="#2AFFFFFF" />
+            <SolidColorBrush x:Key="RingInnerDiscBrush" Color="#1AFFFFFF" />
+
+            <!-- Primary & Secondary Glass Buttons -->
+            <LinearGradientBrush x:Key="AccentButtonBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF1E90FF" Offset="0.0" />
+                <GradientStop Color="#FF0A66E6" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="AccentButtonHoverBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF3AA0FF" Offset="0.0" />
+                <GradientStop Color="#FF1A78F5" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CleanButtonBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF34C759" Offset="0.0" />
+                <GradientStop Color="#FF1F9D42" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CleanButtonHoverBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF45D86A" Offset="0.0" />
+                <GradientStop Color="#FF28B54F" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="DangerButtonBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FFFF4F45" Offset="0.0" />
+                <GradientStop Color="#FFD62D24" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="DangerButtonHoverBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FFFF655C" Offset="0.0" />
+                <GradientStop Color="#FFE63B32" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="GlassDisabledBtnBg" Color="#28FFFFFF" />
+            <SolidColorBrush x:Key="GlassDisabledBtnBorder" Color="#22FFFFFF" />
+            <SolidColorBrush x:Key="GlassDisabledBtnFg" Color="#70FFFFFF" />
+            <SolidColorBrush x:Key="GlassSecondaryBtnBg" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="GlassSecondaryBtnBorder" Color="#3CFFFFFF" />
+            <Color x:Key="GlassShadowColor">#52000000</Color>
+        </ResourceDictionary>
+
+        <!-- ==================== LIGHT LIQUID GLASS ==================== -->
+        <ResourceDictionary x:Key="Light">
+            <!-- Canvas & Ambient Mesh Orbs -->
+            <SolidColorBrush x:Key="AppCanvasTint" Color="#24EEF3FA" />
+            <Color x:Key="MeshOrb1Color">#4A64B5FF</Color>
+            <Color x:Key="MeshOrb2Color">#3CA78BFA</Color>
+            <Color x:Key="MeshOrb3Color">#365EEAD4</Color>
+            <Color x:Key="MeshOrb4Color">#2CF9A8D4</Color>
+
+            <!-- True Frosted Acrylic Glass Card Surface -->
+            <AcrylicBrush
+                x:Key="GlassCardBrush"
+                TintColor="#FFFFFF"
+                TintOpacity="0.68"
+                TintLuminosityOpacity="0.72"
+                FallbackColor="#E8FFFFFF" />
+
+            <!-- Elevated Hero Glass Card -->
+            <AcrylicBrush
+                x:Key="GlassHeroBrush"
+                TintColor="#FFFFFF"
+                TintOpacity="0.76"
+                TintLuminosityOpacity="0.80"
+                FallbackColor="#F2FFFFFF" />
+
+            <!-- Specular 1px Top/Left Light-Catch Border -->
+            <LinearGradientBrush x:Key="GlassSpecularBorder" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#F8FFFFFF" Offset="0.0" />
+                <GradientStop Color="#88FFFFFF" Offset="0.4" />
+                <GradientStop Color="#220F172A" Offset="0.78" />
+                <GradientStop Color="#384E8CFF" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <!-- Subtle Inner Divider / Sub-item Surface -->
+            <SolidColorBrush x:Key="GlassSubSurface" Color="#100F172A" />
+            <SolidColorBrush x:Key="GlassSubSurfaceHover" Color="#1A0F172A" />
+            <SolidColorBrush x:Key="GlassDividerBrush" Color="#1C0F172A" />
+            <SolidColorBrush x:Key="GlassRowHover" Color="#100F172A" />
+
+            <!-- iOS Capsule Segmented Track & Active Pill -->
+            <SolidColorBrush x:Key="SegmentedTrackBrush" Color="#1A000000" />
+            <LinearGradientBrush x:Key="SegmentedTrackBorder" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#CCFFFFFF" Offset="0.0" />
+                <GradientStop Color="#1F000000" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="SegmentedActiveBrush" Color="#FFFFFFFF" />
+            <LinearGradientBrush x:Key="SegmentedActiveBorder" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#FFFFFFFF" Offset="0.0" />
+                <GradientStop Color="#1A0F172A" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="SegmentedHoverBrush" Color="#14000000" />
+            <SolidColorBrush x:Key="SegmentedActiveText" Color="#FF0F172A" />
+            <SolidColorBrush x:Key="SegmentedInactiveText" Color="#B81E293B" />
+
+            <!-- Titlebar Subtitle Badge -->
+            <SolidColorBrush x:Key="TitleBadgeBg" Color="#140F172A" />
+            <SolidColorBrush x:Key="TitleBadgeBorder" Color="#240F172A" />
+            <SolidColorBrush x:Key="TitleBadgeFg" Color="#D81E293B" />
+
+            <!-- Typography -->
+            <SolidColorBrush x:Key="GlassTextPrimary" Color="#FF0F172A" />
+            <SolidColorBrush x:Key="GlassTextSecondary" Color="#DC334155" />
+            <SolidColorBrush x:Key="GlassTextTertiary" Color="#A6475569" />
+
+            <!-- Badges & Pills -->
+            <SolidColorBrush x:Key="BadgeAdminBg" Color="#28F59E0B" />
+            <SolidColorBrush x:Key="BadgeAdminBorder" Color="#66D97706" />
+            <SolidColorBrush x:Key="BadgeAdminFg" Color="#FF92400E" />
+
+            <SolidColorBrush x:Key="BadgeSafeBg" Color="#2210B981" />
+            <SolidColorBrush x:Key="BadgeSafeBorder" Color="#55059669" />
+            <SolidColorBrush x:Key="BadgeSafeFg" Color="#FF047857" />
+
+            <SolidColorBrush x:Key="BadgeInfoBg" Color="#20007AFF" />
+            <SolidColorBrush x:Key="BadgeInfoBorder" Color="#50007AFF" />
+            <SolidColorBrush x:Key="BadgeInfoFg" Color="#FF005EC4" />
+
+            <SolidColorBrush x:Key="BadgeDangerBg" Color="#22EF4444" />
+            <SolidColorBrush x:Key="BadgeDangerBorder" Color="#55DC2626" />
+            <SolidColorBrush x:Key="BadgeDangerFg" Color="#FFB91C1C" />
+
+            <!-- Ring Track & Inner Disc -->
+            <SolidColorBrush x:Key="RingTrackBrush" Color="#1F0F172A" />
+            <SolidColorBrush x:Key="RingInnerDiscBrush" Color="#55FFFFFF" />
+
+            <!-- Primary & Secondary Glass Buttons -->
+            <LinearGradientBrush x:Key="AccentButtonBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF007AFF" Offset="0.0" />
+                <GradientStop Color="#FF0056D6" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="AccentButtonHoverBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF1A8BFF" Offset="0.0" />
+                <GradientStop Color="#FF0B69F0" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CleanButtonBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF28BD52" Offset="0.0" />
+                <GradientStop Color="#FF16943A" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CleanButtonHoverBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FF32CE5E" Offset="0.0" />
+                <GradientStop Color="#FF1DA845" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="DangerButtonBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FFEF4444" Offset="0.0" />
+                <GradientStop Color="#FFC81E1E" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="DangerButtonHoverBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FFF85C5C" Offset="0.0" />
+                <GradientStop Color="#FFDC2626" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="GlassDisabledBtnBg" Color="#120F172A" />
+            <SolidColorBrush x:Key="GlassDisabledBtnBorder" Color="#180F172A" />
+            <SolidColorBrush x:Key="GlassDisabledBtnFg" Color="#660F172A" />
+            <SolidColorBrush x:Key="GlassSecondaryBtnBg" Color="#B0FFFFFF" />
+            <SolidColorBrush x:Key="GlassSecondaryBtnBorder" Color="#2A0F172A" />
+            <Color x:Key="GlassShadowColor">#1E0F172A</Color>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- CommunityToolkit AttachedCardShadow Definitions -->
+    <media:AttachedCardShadow
+        x:Key="GlassHeroShadow"
+        CornerRadius="24"
+        BlurRadius="24"
+        Offset="0,8,0"
+        Opacity="0.24"
+        Color="{ThemeResource GlassShadowColor}" />
+
+    <media:AttachedCardShadow
+        x:Key="GlassCardShadow"
+        CornerRadius="18"
+        BlurRadius="16"
+        Offset="0,4,0"
+        Opacity="0.18"
+        Color="{ThemeResource GlassShadowColor}" />
+
+    <media:AttachedCardShadow
+        x:Key="SegmentedTrackShadow"
+        CornerRadius="20"
+        BlurRadius="14"
+        Offset="0,4,0"
+        Opacity="0.16"
+        Color="{ThemeResource GlassShadowColor}" />
+
+    <!-- Reusable Liquid Glass Card Styles -->
+    <Style x:Key="LiquidGlassCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource GlassCardBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource GlassSpecularBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Padding" Value="20" />
+    </Style>
+
+    <Style x:Key="LiquidGlassHeroStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource GlassHeroBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource GlassSpecularBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="24" />
+        <Setter Property="Padding" Value="24" />
+    </Style>
+
+    <!-- iOS-Style Segmented Control Capsule Track -->
+    <Style x:Key="iOSSegmentedStyle" TargetType="controls:Segmented">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinWidth" Value="320" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Background" Value="{ThemeResource SegmentedTrackBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SegmentedTrackBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Segmented">
+                    <Border
+                        Height="40"
+                        HorizontalAlignment="Center"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                        <ItemsPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <controls:EqualPanel Orientation="Horizontal" Spacing="2" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- iOS-Style SegmentedItem Pill (Height=32, CornerRadius=16) -->
+    <Style x:Key="iOSSegmentedItemStyle" TargetType="controls:SegmentedItem">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="MaxHeight" Value="32" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{ThemeResource SegmentedInactiveText}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:SegmentedItem">
+                    <Grid x:Name="LayoutRoot" Background="Transparent" Height="32">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="PillBorder.Background" Value="{ThemeResource SegmentedHoverBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource GlassTextPrimary}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="PillBorder.Background" Value="{ThemeResource SegmentedHoverBrush}" />
+                                        <Setter Target="PillBorder.Opacity" Value="0.85" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="PillBorder.Background" Value="{ThemeResource SegmentedActiveBrush}" />
+                                        <Setter Target="PillBorder.BorderBrush" Value="{ThemeResource SegmentedActiveBorder}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SegmentedActiveText}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOverSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="PillBorder.Background" Value="{ThemeResource SegmentedActiveBrush}" />
+                                        <Setter Target="PillBorder.BorderBrush" Value="{ThemeResource SegmentedActiveBorder}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SegmentedActiveText}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PressedSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="PillBorder.Background" Value="{ThemeResource SegmentedActiveBrush}" />
+                                        <Setter Target="PillBorder.BorderBrush" Value="{ThemeResource SegmentedActiveBorder}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource SegmentedActiveText}" />
+                                        <Setter Target="PillBorder.Opacity" Value="0.92" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <Border
+                            x:Name="PillBorder"
+                            Height="32"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                x:Name="ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GlassPrimaryButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource AccentButtonBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="#55FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="20,10" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="RootBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Background" Value="{ThemeResource AccentButtonHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Opacity" Value="0.88" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Background" Value="{ThemeResource GlassDisabledBtnBg}" />
+                                        <Setter Target="RootBorder.BorderBrush" Value="{ThemeResource GlassDisabledBtnBorder}" />
+                                        <Setter Target="ContentHost.Foreground" Value="{ThemeResource GlassDisabledBtnFg}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ContentPresenter
+                            x:Name="ContentHost"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="White"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GlassCleanButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource CleanButtonBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="#55FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="20,10" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="RootBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Background" Value="{ThemeResource CleanButtonHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Opacity" Value="0.88" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Background" Value="{ThemeResource GlassDisabledBtnBg}" />
+                                        <Setter Target="RootBorder.BorderBrush" Value="{ThemeResource GlassDisabledBtnBorder}" />
+                                        <Setter Target="ContentHost.Foreground" Value="{ThemeResource GlassDisabledBtnFg}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ContentPresenter
+                            x:Name="ContentHost"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="White"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GlassDangerButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource DangerButtonBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="#55FFFFFF" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="RootBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Background" Value="{ThemeResource DangerButtonHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Opacity" Value="0.88" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Background" Value="{ThemeResource GlassDisabledBtnBg}" />
+                                        <Setter Target="RootBorder.BorderBrush" Value="{ThemeResource GlassDisabledBtnBorder}" />
+                                        <Setter Target="ContentHost.Foreground" Value="{ThemeResource GlassDisabledBtnFg}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <ContentPresenter
+                            x:Name="ContentHost"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="White"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GlassSecondaryButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource GlassSecondaryBtnBg}" />
+        <Setter Property="Foreground" Value="{ThemeResource GlassTextPrimary}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource GlassSecondaryBtnBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="GlassSubtleIconButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource GlassTextSecondary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+</ResourceDictionary>

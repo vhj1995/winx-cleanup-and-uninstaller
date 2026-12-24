@@ -1,0 +1,191 @@
+<ContentDialog
+    x:Class="WinXCleanup.Views.FilePreviewDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    PrimaryButtonText="Done"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary"
+    CornerRadius="16">
+
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">1040</x:Double>
+        <x:Double x:Key="ContentDialogMaxHeight">760</x:Double>
+    </ContentDialog.Resources>
+
+    <Grid x:Name="DialogRoot" Width="900" Height="520" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+
+        <!-- Row 0: Search, Sort & Bulk Selection Toolbar -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBox
+                x:Name="SearchBox"
+                Grid.Column="0"
+                PlaceholderText="Filter by file name or path..."
+                TextChanged="SearchBox_TextChanged"
+                VerticalAlignment="Center" />
+
+            <ComboBox
+                x:Name="SortCombo"
+                Grid.Column="1"
+                Width="195"
+                SelectedIndex="0"
+                SelectionChanged="SortCombo_SelectionChanged"
+                VerticalAlignment="Center">
+                <ComboBoxItem Content="Size (Largest first)" />
+                <ComboBoxItem Content="Name (A-Z)" />
+                <ComboBoxItem Content="Modified (Newest first)" />
+            </ComboBox>
+
+            <Button
+                Grid.Column="2"
+                Content="Select All"
+                Click="SelectAll_Click"
+                Style="{StaticResource GlassSecondaryButtonStyle}"
+                Padding="12,6"
+                FontSize="12"
+                VerticalAlignment="Center" />
+
+            <Button
+                Grid.Column="3"
+                Content="Deselect All"
+                Click="DeselectAll_Click"
+                Style="{StaticResource GlassSecondaryButtonStyle}"
+                Padding="12,6"
+                FontSize="12"
+                VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Row 1: Column Headers -->
+        <Border
+            Grid.Row="1"
+            Background="{ThemeResource GlassSubSurface}"
+            BorderBrush="{ThemeResource GlassDividerBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="10,6">
+            <Grid ColumnDefinitions="38,2*,2.6*,90,130,44" ColumnSpacing="8">
+                <TextBlock Grid.Column="0" Text="" />
+                <TextBlock Grid.Column="1" Text="FILE NAME" FontSize="10.5" FontWeight="Bold" CharacterSpacing="50" Foreground="{ThemeResource GlassTextTertiary}" />
+                <TextBlock Grid.Column="2" Text="PATH" FontSize="10.5" FontWeight="Bold" CharacterSpacing="50" Foreground="{ThemeResource GlassTextTertiary}" />
+                <TextBlock Grid.Column="3" Text="SIZE" FontSize="10.5" FontWeight="Bold" CharacterSpacing="50" Foreground="{ThemeResource GlassTextTertiary}" TextAlignment="Right" />
+                <TextBlock Grid.Column="4" Text="MODIFIED" FontSize="10.5" FontWeight="Bold" CharacterSpacing="50" Foreground="{ThemeResource GlassTextTertiary}" />
+                <TextBlock Grid.Column="5" Text="" />
+            </Grid>
+        </Border>
+
+        <!-- Row 2: Virtualized File ListView (finite height enforces ItemsStackPanel virtualization) -->
+        <Border
+            Grid.Row="2"
+            Background="{ThemeResource GlassSubSurface}"
+            BorderBrush="{ThemeResource GlassDividerBrush}"
+            BorderThickness="1"
+            CornerRadius="10">
+            <Grid>
+                <ListView
+                    x:Name="FilesListView"
+                    SelectionMode="None"
+                    IsItemClickEnabled="False"
+                    Padding="2,2,2,2">
+                    <ListView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsStackPanel Orientation="Vertical" />
+                        </ItemsPanelTemplate>
+                    </ListView.ItemsPanel>
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="8,2" />
+                            <Setter Property="MinHeight" Value="34" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="38,2*,2.6*,90,130,44" ColumnSpacing="8" Height="32">
+                                <CheckBox
+                                    Grid.Column="0"
+                                    IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                    Click="RowCheckBox_Click"
+                                    MinWidth="0"
+                                    Padding="0"
+                                    VerticalAlignment="Center" />
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Text="{Binding FileName}"
+                                    FontSize="12.5"
+                                    FontWeight="Medium"
+                                    Foreground="{ThemeResource GlassTextPrimary}"
+                                    TextTrimming="CharacterEllipsis"
+                                    VerticalAlignment="Center"
+                                    ToolTipService.ToolTip="{Binding FullPath}" />
+
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Text="{Binding RelativePath}"
+                                    FontSize="11.5"
+                                    FontFamily="Consolas"
+                                    Foreground="{ThemeResource GlassTextTertiary}"
+                                    TextTrimming="CharacterEllipsis"
+                                    VerticalAlignment="Center"
+                                    ToolTipService.ToolTip="{Binding FullPath}" />
+
+                                <TextBlock
+                                    Grid.Column="3"
+                                    Text="{Binding SizeText}"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource GlassTextSecondary}"
+                                    TextAlignment="Right"
+                                    VerticalAlignment="Center" />
+
+                                <TextBlock
+                                    Grid.Column="4"
+                                    Text="{Binding ModifiedText}"
+                                    FontSize="11.5"
+                                    Foreground="{ThemeResource GlassTextTertiary}"
+                                    VerticalAlignment="Center" />
+
+                                <Button
+                                    Grid.Column="5"
+                                    Click="OpenFolder_Click"
+                                    Tag="{Binding FullPath}"
+                                    Style="{StaticResource GlassSubtleIconButtonStyle}"
+                                    Padding="5"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    ToolTipService.ToolTip="Open folder and select file">
+                                    <FontIcon Glyph="&#xE838;" FontSize="13" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <TextBlock
+                    x:Name="EmptyFilterText"
+                    Text="No files match the current filter."
+                    FontSize="13"
+                    Foreground="{ThemeResource GlassTextTertiary}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Visibility="Collapsed" />
+            </Grid>
+        </Border>
+
+        <!-- Row 3: Live Summary Footer -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Padding="4,2,4,0">
+            <TextBlock
+                x:Name="FooterSummaryText"
+                Grid.Column="0"
+                FontSize="12.5"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource GlassTextPrimary}"
+                VerticalAlignment="Center" />
+            <TextBlock
+                x:Name="FilterCountText"
+                Grid.Column="1"
+                FontSize="11.5"
+                Foreground="{ThemeResource GlassTextTertiary}"
+                VerticalAlignment="Center" />
+        </Grid>
+    </Grid>
+</ContentDialog>

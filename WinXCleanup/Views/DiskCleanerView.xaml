@@ -1,0 +1,704 @@
+<UserControl
+    x:Class="WinXCleanup.Views.DiskCleanerView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:WinXCleanup.Controls"
+    xmlns:models="using:WinXCleanup.Models"
+    xmlns:ui="using:CommunityToolkit.WinUI">
+
+    <ScrollViewer
+        VerticalScrollBarVisibility="Auto"
+        HorizontalScrollBarVisibility="Disabled"
+        HorizontalContentAlignment="Stretch">
+        <Grid HorizontalAlignment="Stretch" Padding="28,4,28,28">
+            <StackPanel
+                Spacing="16"
+                MaxWidth="1060"
+                HorizontalAlignment="Stretch">
+
+            <!-- Optional Info / UAC Banner -->
+            <Border
+                Visibility="{Binding BannerMessage, Converter={StaticResource NullOrEmptyToVisibility}}"
+                Background="{ThemeResource BadgeInfoBg}"
+                BorderBrush="{ThemeResource BadgeInfoBorder}"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="16,11">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <FontIcon Glyph="&#xE946;" FontSize="15" Foreground="{ThemeResource BadgeInfoFg}" VerticalAlignment="Center" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Text="{Binding BannerMessage}"
+                        Foreground="{ThemeResource GlassTextPrimary}"
+                        FontSize="13"
+                        TextWrapping="Wrap"
+                        VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- ==================== HERO GLASS CARD (3-COLUMN) ==================== -->
+            <Border
+                Style="{StaticResource LiquidGlassHeroStyle}"
+                ui:Effects.Shadow="{StaticResource GlassHeroShadow}"
+                Margin="0,2,0,2">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="28">
+
+                    <!-- Column 0: Drive C: Live Storage Ring (generous spacing, zero clipping) -->
+                    <Border
+                        Grid.Column="0"
+                        Padding="6,4"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center">
+                        <controls:StorageRingControl
+                            UsedPercentage="{Binding DriveInfo.UsedPercentage}"
+                            FreeBytes="{Binding DriveInfo.FreeBytes}"
+                            DriveLabel="DRIVE C:" />
+                    </Border>
+
+                    <!-- Column 1: Hero Stats & Progress -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Border
+                                Background="{ThemeResource BadgeSafeBg}"
+                                BorderBrush="{ThemeResource BadgeSafeBorder}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10,3">
+                                <TextBlock
+                                    Text="DRY-RUN SAFE ENGINE"
+                                    FontSize="10"
+                                    FontWeight="Bold"
+                                    CharacterSpacing="60"
+                                    Foreground="{ThemeResource BadgeSafeFg}" />
+                            </Border>
+                            <TextBlock
+                                Text="{Binding DriveInfo.DisplayTitle}"
+                                FontSize="12.5"
+                                Foreground="{ThemeResource GlassTextTertiary}"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock
+                            Text="{Binding StatusHeadline}"
+                            FontSize="26"
+                            FontWeight="Bold"
+                            Foreground="{ThemeResource GlassTextPrimary}"
+                            TextWrapping="Wrap" />
+
+                        <TextBlock
+                            Text="{Binding StatusDetail}"
+                            FontSize="13"
+                            Foreground="{ThemeResource GlassTextSecondary}"
+                            TextWrapping="Wrap" />
+
+                        <!-- Storage Breakdown Strip -->
+                        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="22" Margin="0,2,0,0">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="TOTAL" FontSize="10" CharacterSpacing="60" Foreground="{ThemeResource GlassTextTertiary}" />
+                                <TextBlock Text="{Binding DriveInfo.TotalText}" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource GlassTextPrimary}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="USED" FontSize="10" CharacterSpacing="60" Foreground="{ThemeResource GlassTextTertiary}" />
+                                <TextBlock Text="{Binding DriveInfo.UsedText}" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource GlassTextPrimary}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="2">
+                                <TextBlock Text="FREE" FontSize="10" CharacterSpacing="60" Foreground="{ThemeResource GlassTextTertiary}" />
+                                <TextBlock Text="{Binding DriveInfo.FreeText}" FontSize="13.5" FontWeight="SemiBold" Foreground="{ThemeResource BadgeSafeFg}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Spacing="2">
+                                <TextBlock Text="SELECTED TO CLEAN" FontSize="10" CharacterSpacing="60" Foreground="{ThemeResource GlassTextTertiary}" />
+                                <TextBlock Text="{Binding SelectedJunkText}" FontSize="13.5" FontWeight="Bold" Foreground="{ThemeResource BadgeInfoFg}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Live Progress Bar (visible during Scan or Clean) -->
+                        <StackPanel
+                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
+                            Spacing="4"
+                            Margin="0,4,0,0">
+                            <ProgressBar
+                                Value="{Binding ProgressPercent}"
+                                Maximum="100"
+                                Height="6"
+                                CornerRadius="3"
+                                Foreground="#FF0A84FF"
+                                Background="{ThemeResource RingTrackBrush}" />
+                            <TextBlock
+                                Visibility="{Binding IsCleaning, Converter={StaticResource BoolToVisibility}}"
+                                FontSize="11.5"
+                                Foreground="{ThemeResource GlassTextTertiary}">
+                                <Run Text="Live freed: " />
+                                <Run Text="{Binding LiveBytesFreedText}" FontWeight="SemiBold" />
+                                <Run Text="  •  Deleted: " />
+                                <Run Text="{Binding LiveFilesDeleted}" />
+                                <Run Text="  •  Skipped: " />
+                                <Run Text="{Binding LiveFilesSkipped}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Column 2: Action Buttons Vertically Stacked -->
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="10" MinWidth="188">
+                        <Button
+                            Style="{StaticResource GlassPrimaryButtonStyle}"
+                            Command="{Binding ScanCommand}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                            HorizontalAlignment="Stretch"
+                            Height="44">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                <FontIcon Glyph="&#xE721;" FontSize="15" Foreground="White" />
+                                <TextBlock Text="Scan Now" Foreground="White" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Style="{StaticResource GlassCleanButtonStyle}"
+                            Click="CleanSelectedButton_Click"
+                            IsEnabled="{Binding CanClean}"
+                            HorizontalAlignment="Stretch"
+                            Height="44">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                <FontIcon
+                                    Glyph="&#xE730;"
+                                    FontSize="14"
+                                    Visibility="{Binding RequiresAdminForSelection, Converter={StaticResource BoolToVisibility}}" />
+                                <FontIcon
+                                    Glyph="&#xE74D;"
+                                    FontSize="14"
+                                    Visibility="{Binding RequiresAdminForSelection, Converter={StaticResource InverseBoolToVisibility}}" />
+                                <TextBlock Text="Clean Selected" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Style="{StaticResource GlassSecondaryButtonStyle}"
+                            Command="{Binding CancelOperationCommand}"
+                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
+                            HorizontalAlignment="Stretch">
+                            <TextBlock Text="Cancel" HorizontalAlignment="Center" />
+                        </Button>
+
+                        <TextBlock
+                            Visibility="{Binding RequiresAdminForSelection, Converter={StaticResource BoolToVisibility}}"
+                            Text="Includes Admin categories (UAC prompt on clean)"
+                            FontSize="11"
+                            Foreground="{ThemeResource BadgeAdminFg}"
+                            TextWrapping="Wrap"
+                            TextAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ==================== POST-CLEANUP SUMMARY CARD ==================== -->
+            <Border
+                Visibility="{Binding ShowSummary, Converter={StaticResource BoolToVisibility}}"
+                Style="{StaticResource LiquidGlassCardStyle}"
+                ui:Effects.Shadow="{StaticResource GlassCardShadow}"
+                BorderBrush="{ThemeResource BadgeSafeBorder}">
+                <StackPanel Spacing="16">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Border
+                            Width="40"
+                            Height="40"
+                            CornerRadius="12"
+                            Background="{ThemeResource BadgeSafeBg}"
+                            BorderBrush="{ThemeResource BadgeSafeBorder}"
+                            BorderThickness="1">
+                            <FontIcon Glyph="&#xE73E;" FontSize="18" Foreground="{ThemeResource BadgeSafeFg}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="Post-Cleanup Summary" FontSize="16" FontWeight="Bold" Foreground="{ThemeResource GlassTextPrimary}" />
+                            <TextBlock Text="Drive C: storage telemetry has been refreshed." FontSize="12" Foreground="{ThemeResource GlassTextSecondary}" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="2"
+                            Style="{StaticResource GlassSubtleIconButtonStyle}"
+                            Command="{Binding DismissSummaryCommand}"
+                            ToolTipService.ToolTip="Dismiss summary">
+                            <FontIcon Glyph="&#xE711;" FontSize="13" />
+                        </Button>
+                    </Grid>
+
+                    <!-- KPI Tiles -->
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+                        <Border Grid.Column="0" Background="{ThemeResource GlassSubSurface}" CornerRadius="14" Padding="14,12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="SPACE FREED" FontSize="10" CharacterSpacing="60" Foreground="{ThemeResource GlassTextTertiary}" />
+                                <TextBlock Text="{Binding CleanupSummary.SpaceFreedText}" FontSize="20" FontWeight="Bold" Foreground="{ThemeResource BadgeSafeFg}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Background="{ThemeResource GlassSubSurface}" CornerRadius="14" Padding="14,12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="FILES DELETED" FontSize="10" CharacterSpacing="60" Foreground="{ThemeResource GlassTextTertiary}" />
+                                <TextBlock Text="{Binding CleanupSummary.FilesDeleted}" FontSize="20" FontWeight="Bold" Foreground="{ThemeResource GlassTextPrimary}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Background="{ThemeResource GlassSubSurface}" CornerRadius="14" Padding="14,12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="LOCKED / SKIPPED" FontSize="10" CharacterSpacing="60" Foreground="{ThemeResource GlassTextTertiary}" />
+                                <TextBlock Text="{Binding CleanupSummary.FilesSkipped}" FontSize="20" FontWeight="Bold" Foreground="{ThemeResource BadgeAdminFg}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Background="{ThemeResource GlassSubSurface}" CornerRadius="14" Padding="14,12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="TIME TAKEN" FontSize="10" CharacterSpacing="60" Foreground="{ThemeResource GlassTextTertiary}" />
+                                <TextBlock Text="{Binding CleanupSummary.DurationText}" FontSize="20" FontWeight="Bold" Foreground="{ThemeResource GlassTextPrimary}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Expandable Skipped Log Drawer -->
+                    <StackPanel Visibility="{Binding CleanupSummary.HasSkipped, Converter={StaticResource BoolToVisibility}}" Spacing="8">
+                        <Button
+                            Style="{StaticResource GlassSecondaryButtonStyle}"
+                            Command="{Binding ToggleSkippedLogCommand}"
+                            HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="{Binding IsSkippedLogExpanded, Converter={StaticResource ExpandToChevron}}" FontSize="11" />
+                                <TextBlock Text="View Skipped Log" />
+                            </StackPanel>
+                        </Button>
+
+                        <Border
+                            Visibility="{Binding IsSkippedLogExpanded, Converter={StaticResource BoolToVisibility}}"
+                            Background="{ThemeResource GlassSubSurface}"
+                            CornerRadius="12"
+                            Padding="12"
+                            MaxHeight="180">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding SkippedLogEntries}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock
+                                                Text="{Binding}"
+                                                FontSize="11"
+                                                FontFamily="Consolas"
+                                                Foreground="{ThemeResource GlassTextSecondary}"
+                                                TextWrapping="Wrap"
+                                                Margin="0,2" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ==================== CATEGORY HEADER BAR ==================== -->
+            <Grid ColumnDefinitions="*,Auto" Margin="4,4,4,0">
+                <TextBlock
+                    Text="Cleanup Categories"
+                    FontSize="15.5"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource GlassTextPrimary}"
+                    VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button
+                        Style="{StaticResource GlassSecondaryButtonStyle}"
+                        Command="{Binding SelectAllCommand}"
+                        Padding="12,5"
+                        FontSize="12"
+                        Content="Select All" />
+                    <Button
+                        Style="{StaticResource GlassSecondaryButtonStyle}"
+                        Command="{Binding DeselectAllCommand}"
+                        Padding="12,5"
+                        FontSize="12"
+                        Content="Deselect All" />
+                </StackPanel>
+            </Grid>
+
+            <!-- ==================== EXPANDABLE GLASS CATEGORY CARDS ==================== -->
+            <ItemsControl x:Name="CategoriesList" ItemsSource="{Binding Categories}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:CleanerCategory">
+                        <Border
+                            Style="{StaticResource LiquidGlassCardStyle}"
+                            ui:Effects.Shadow="{StaticResource GlassCardShadow}"
+                            Margin="0,0,0,12"
+                            Padding="20,16">
+                            <StackPanel Spacing="12">
+                                <!-- Category Header Row -->
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+
+                                    <CheckBox
+                                        Grid.Column="0"
+                                        IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                        MinWidth="0"
+                                        Padding="0"
+                                        VerticalAlignment="Center" />
+
+                                    <!-- Colored Glass Icon Tile -->
+                                    <Border
+                                        Grid.Column="1"
+                                        Width="40"
+                                        Height="40"
+                                        CornerRadius="12"
+                                        Background="{Binding AccentHex, Converter={StaticResource HexToSoftBgBrush}}"
+                                        BorderBrush="{ThemeResource GlassSpecularBorder}"
+                                        BorderThickness="1">
+                                        <FontIcon
+                                            Glyph="{Binding IconGlyph}"
+                                            FontSize="17"
+                                            Foreground="{Binding AccentHex, Converter={StaticResource HexToBrush}}" />
+                                    </Border>
+
+                                    <!-- Name, Badges & Description -->
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock
+                                                Text="{Binding Name}"
+                                                FontSize="14.5"
+                                                FontWeight="SemiBold"
+                                                Foreground="{ThemeResource GlassTextPrimary}"
+                                                VerticalAlignment="Center" />
+
+                                            <!-- Admin Shield Badge -->
+                                            <Border
+                                                Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVisibility}}"
+                                                Background="{ThemeResource BadgeAdminBg}"
+                                                BorderBrush="{ThemeResource BadgeAdminBorder}"
+                                                BorderThickness="1"
+                                                CornerRadius="10"
+                                                Padding="8,2"
+                                                VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <FontIcon Glyph="&#xE730;" FontSize="9" Foreground="{ThemeResource BadgeAdminFg}" />
+                                                    <TextBlock Text="Admin" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource BadgeAdminFg}" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <ProgressRing
+                                                IsActive="{Binding IsScanning}"
+                                                Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}"
+                                                Width="14"
+                                                Height="14" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Text="{Binding Description}"
+                                            FontSize="12.5"
+                                            Foreground="{ThemeResource GlassTextSecondary}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <!-- Item Count Pill -->
+                                    <Border
+                                        Grid.Column="3"
+                                        Background="{ThemeResource GlassSubSurface}"
+                                        CornerRadius="11"
+                                        Padding="10,4"
+                                        VerticalAlignment="Center">
+                                        <TextBlock
+                                            Text="{Binding ItemCountText}"
+                                            FontSize="11.5"
+                                            Foreground="{ThemeResource GlassTextSecondary}" />
+                                    </Border>
+
+                                    <!-- Compact View Button (opens virtualized File Preview Popup) -->
+                                    <Button
+                                        Grid.Column="4"
+                                        Style="{StaticResource GlassSecondaryButtonStyle}"
+                                        Click="ViewCategoryButton_Click"
+                                        Tag="{Binding}"
+                                        IsEnabled="{Binding CanPreview}"
+                                        Padding="11,4"
+                                        FontSize="12"
+                                        VerticalAlignment="Center"
+                                        ToolTipService.ToolTip="Preview &amp; selectively uncheck files">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <FontIcon Glyph="&#xE890;" FontSize="11.5" />
+                                            <TextBlock Text="View" FontSize="12" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Size Badge -->
+                                    <Border
+                                        Grid.Column="5"
+                                        Background="{ThemeResource BadgeInfoBg}"
+                                        BorderBrush="{ThemeResource BadgeInfoBorder}"
+                                        BorderThickness="1"
+                                        CornerRadius="11"
+                                        Padding="12,4"
+                                        MinWidth="88"
+                                        VerticalAlignment="Center">
+                                        <TextBlock
+                                            Text="{Binding SizeText}"
+                                            FontSize="12.5"
+                                            FontWeight="Bold"
+                                            Foreground="{ThemeResource GlassTextPrimary}"
+                                            HorizontalAlignment="Center" />
+                                    </Border>
+
+                                    <!-- Expand / Collapse Chevron -->
+                                    <Button
+                                        Grid.Column="6"
+                                        Style="{StaticResource GlassSubtleIconButtonStyle}"
+                                        Click="ToggleExpandButton_Click"
+                                        Tag="{Binding}"
+                                        ToolTipService.ToolTip="Show scanned paths">
+                                        <FontIcon
+                                            Glyph="{Binding IsExpanded, Converter={StaticResource ExpandToChevron}}"
+                                            FontSize="12" />
+                                    </Button>
+                                </Grid>
+
+                                <!-- Expandable Per-Browser Controls (Browser Caches category) -->
+                                <Border
+                                    Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}"
+                                    Background="{ThemeResource GlassSubSurface}"
+                                    BorderBrush="{ThemeResource GlassDividerBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="12,8"
+                                    Margin="32,0,0,0">
+                                    <StackPanel Spacing="0">
+                                        <!-- Per-Browser Rows -->
+                                        <ItemsControl
+                                            ItemsSource="{Binding BrowserGroups}"
+                                            Visibility="{Binding IsBrowserCategory, Converter={StaticResource BoolToVisibility}}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="models:BrowserCacheGroup">
+                                                    <StackPanel Spacing="4" Margin="0,2">
+                                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="10" Padding="4,6">
+                                                            <CheckBox
+                                                                Grid.Column="0"
+                                                                IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                MinWidth="0"
+                                                                Padding="0"
+                                                                VerticalAlignment="Center" />
+
+                                                            <!-- Branded Browser Icon Tile -->
+                                                            <Border
+                                                                Grid.Column="1"
+                                                                Width="30"
+                                                                Height="30"
+                                                                CornerRadius="9"
+                                                                Background="{Binding AccentHex, Converter={StaticResource HexToSoftBgBrush}}"
+                                                                BorderBrush="{ThemeResource GlassDividerBrush}"
+                                                                BorderThickness="1">
+                                                                <FontIcon
+                                                                    Glyph="{Binding IconGlyph}"
+                                                                    FontSize="14"
+                                                                    Foreground="{Binding AccentHex, Converter={StaticResource HexToBrush}}" />
+                                                            </Border>
+
+                                                            <!-- Browser Name, Profile Pill & Running Badge -->
+                                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                    <TextBlock
+                                                                        Text="{Binding BrowserName}"
+                                                                        FontSize="13"
+                                                                        FontWeight="SemiBold"
+                                                                        Foreground="{ThemeResource GlassTextPrimary}"
+                                                                        VerticalAlignment="Center" />
+
+                                                                    <Border
+                                                                        Background="{ThemeResource GlassSubSurfaceHover}"
+                                                                        CornerRadius="8"
+                                                                        Padding="7,1.5"
+                                                                        VerticalAlignment="Center">
+                                                                        <TextBlock
+                                                                            Text="{Binding ProfileCountText}"
+                                                                            FontSize="10.5"
+                                                                            Foreground="{ThemeResource GlassTextSecondary}" />
+                                                                    </Border>
+
+                                                                    <!-- Subtle Amber Running Badge -->
+                                                                    <Border
+                                                                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}"
+                                                                        Background="{ThemeResource BadgeAdminBg}"
+                                                                        BorderBrush="{ThemeResource BadgeAdminBorder}"
+                                                                        BorderThickness="1"
+                                                                        CornerRadius="8"
+                                                                        Padding="7,1.5"
+                                                                        VerticalAlignment="Center"
+                                                                        ToolTipService.ToolTip="This browser is running. Locked cache files will be skipped safely.">
+                                                                        <TextBlock
+                                                                            Text="Running"
+                                                                            FontSize="10"
+                                                                            FontWeight="SemiBold"
+                                                                            Foreground="{ThemeResource BadgeAdminFg}" />
+                                                                    </Border>
+                                                                </StackPanel>
+                                                                <TextBlock
+                                                                    Text="{Binding StatusNote}"
+                                                                    FontSize="11"
+                                                                    Foreground="{ThemeResource GlassTextTertiary}" />
+                                                            </StackPanel>
+
+                                                            <TextBlock
+                                                                Grid.Column="3"
+                                                                Text="{Binding ItemCountText}"
+                                                                FontSize="11.5"
+                                                                Foreground="{ThemeResource GlassTextSecondary}"
+                                                                VerticalAlignment="Center" />
+
+                                                            <Button
+                                                                Grid.Column="4"
+                                                                Style="{StaticResource GlassSecondaryButtonStyle}"
+                                                                Click="ViewBrowserButton_Click"
+                                                                Tag="{Binding}"
+                                                                IsEnabled="{Binding CanPreview}"
+                                                                Padding="9,3"
+                                                                FontSize="11.5"
+                                                                VerticalAlignment="Center"
+                                                                ToolTipService.ToolTip="Preview cache files for this browser">
+                                                                <TextBlock Text="View" FontSize="11.5" />
+                                                            </Button>
+
+                                                            <TextBlock
+                                                                Grid.Column="5"
+                                                                Text="{Binding SizeText}"
+                                                                FontSize="12.5"
+                                                                FontWeight="SemiBold"
+                                                                Foreground="{ThemeResource GlassTextPrimary}"
+                                                                MinWidth="68"
+                                                                TextAlignment="Right"
+                                                                VerticalAlignment="Center" />
+
+                                                            <Button
+                                                                Grid.Column="6"
+                                                                Style="{StaticResource GlassSubtleIconButtonStyle}"
+                                                                Click="ToggleBrowserExpand_Click"
+                                                                Tag="{Binding}"
+                                                                Visibility="{Binding HasMultipleProfiles, Converter={StaticResource BoolToVisibility}}"
+                                                                Padding="5"
+                                                                ToolTipService.ToolTip="Show browser profiles">
+                                                                <FontIcon
+                                                                    Glyph="{Binding IsExpanded, Converter={StaticResource ExpandToChevron}}"
+                                                                    FontSize="11" />
+                                                            </Button>
+                                                        </Grid>
+
+                                                        <!-- Optional Per-Profile Sub-Rows when > 1 profile -->
+                                                        <ItemsControl
+                                                            ItemsSource="{Binding SubItems}"
+                                                            Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}"
+                                                            Margin="36,0,8,4">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="models:CleanerSubItem">
+                                                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10" Padding="4,3">
+                                                                        <CheckBox
+                                                                            Grid.Column="0"
+                                                                            IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                            MinWidth="0"
+                                                                            Padding="0"
+                                                                            VerticalAlignment="Center" />
+                                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                            <TextBlock
+                                                                                Text="{Binding BrowserProfileName}"
+                                                                                FontSize="12"
+                                                                                FontWeight="Medium"
+                                                                                Foreground="{ThemeResource GlassTextPrimary}" />
+                                                                            <TextBlock
+                                                                                Text="{Binding Path}"
+                                                                                FontSize="10.5"
+                                                                                FontFamily="Consolas"
+                                                                                Foreground="{ThemeResource GlassTextTertiary}"
+                                                                                TextTrimming="CharacterEllipsis" />
+                                                                        </StackPanel>
+                                                                        <TextBlock
+                                                                            Grid.Column="2"
+                                                                            Text="{Binding ItemCountText}"
+                                                                            FontSize="11"
+                                                                            Foreground="{ThemeResource GlassTextTertiary}"
+                                                                            VerticalAlignment="Center" />
+                                                                        <Button
+                                                                            Grid.Column="3"
+                                                                            Style="{StaticResource GlassSecondaryButtonStyle}"
+                                                                            Click="ViewSubItemButton_Click"
+                                                                            Tag="{Binding}"
+                                                                            IsEnabled="{Binding CanPreview}"
+                                                                            Padding="8,2"
+                                                                            FontSize="11"
+                                                                            VerticalAlignment="Center"
+                                                                            Content="View" />
+                                                                        <TextBlock
+                                                                            Grid.Column="4"
+                                                                            Text="{Binding SizeText}"
+                                                                            FontSize="11.5"
+                                                                            FontWeight="SemiBold"
+                                                                            Foreground="{ThemeResource GlassTextSecondary}"
+                                                                            MinWidth="64"
+                                                                            TextAlignment="Right"
+                                                                            VerticalAlignment="Center" />
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <!-- Standard Sub-Item List (non-browser categories) -->
+                                        <ItemsControl
+                                            ItemsSource="{Binding SubItems}"
+                                            Visibility="{Binding IsRegularCategory, Converter={StaticResource BoolToVisibility}}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="models:CleanerSubItem">
+                                                    <Grid
+                                                        ColumnDefinitions="Auto,*,Auto,Auto,Auto"
+                                                        ColumnSpacing="12"
+                                                        Padding="4,6">
+                                                        <CheckBox
+                                                            Grid.Column="0"
+                                                            IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                            MinWidth="0"
+                                                            Padding="0"
+                                                            VerticalAlignment="Center" />
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                                            <TextBlock
+                                                                Text="{Binding DisplayName}"
+                                                                FontSize="12.5"
+                                                                FontWeight="Medium"
+                                                                Foreground="{ThemeResource GlassTextPrimary}" />
+                                                            <TextBlock
+                                                                Text="{Binding Path}"
+                                                                FontSize="11"
+                                                                FontFamily="Consolas"
+                                                                Foreground="{ThemeResource GlassTextTertiary}"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                        <TextBlock
+                                                            Grid.Column="2"
+                                                            Text="{Binding StatusNote}"
+                                                            FontSize="11"
+                                                            Foreground="{ThemeResource GlassTextTertiary}"
+                                                            VerticalAlignment="Center" />
+                                                        <Button
+                                                            Grid.Column="3"
+                                                            Style="{StaticResource GlassSecondaryButtonStyle}"
+                                                            Click="ViewSubItemButton_Click"
+                                                            Tag="{Binding}"
+                                                            IsEnabled="{Binding CanPreview}"
+                                                            Padding="8,2"
+                                                            FontSize="11"
+                                                            VerticalAlignment="Center"
+                                                            Content="View" />
+                                                        <TextBlock
+                                                            Grid.Column="4"
+                                                            Text="{Binding SizeText}"
+                                                            FontSize="12"
+                                                            FontWeight="SemiBold"
+                                                            Foreground="{ThemeResource GlassTextSecondary}"
+                                                            MinWidth="68"
+                                                            TextAlignment="Right"
+                                                            VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,66 @@
+# --- General, VCS & IDE ---
+.git/
+.vs/
+.vscode/
+.idea/
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+*.db-shm
+*.db-wal
+
+# --- .NET / WinUI 3 ---
+bin/
+obj/
+packages/
+AppPackages/
+BundleArtifacts/
+TestResults/
+*.user
+*.suo
+*.nupkg
+*.appx
+*.msix
+*.msixbundle
+*.pdb
+
+# --- Android / Gradle / Kotlin ---
+.gradle/
+build/
+**/build/
+.cxx/
+.externalNativeBuild/
+captures/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.hprof
+
+# --- Tauri / Rust / React / Node ---
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.cache/
+target/
+src-tauri/target/
+src-tauri/gen/schemas/
+*.rlib
+*.rmeta
+*.exe
+*.dll
+*.msi
+
+# --- Lockfiles & Archives (huge token savers) ---
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+Cargo.lock
+*.zip
+*.7z
+*.tar.gz

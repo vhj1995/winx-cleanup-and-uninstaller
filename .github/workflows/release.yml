@@ -1,0 +1,130 @@
+name: Build & Publish Portable Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Optional release tag (e.g. v1.1.0) to publish a GitHub Release. Leave blank for artifact only.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $tag = ""
+          if ($env:EVENT_NAME -eq "workflow_dispatch" -and -not [string]::IsNullOrWhiteSpace($env:INPUT_TAG)) {
+            $tag = $env:INPUT_TAG.Trim()
+          } elseif ($env:REF_TYPE -eq "tag") {
+            $tag = $env:REF_NAME.Trim()
+          }
+
+          $clean = ""
+          if ($tag -match '^v?(\d+\.\d+\.\d+)(?:[-+].*)?$') {
+            $clean = $Matches[1]
+          }
+
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "clean=$clean" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Resolved tag='$tag', clean='$clean'"
+
+      - name: Publish single-file portable win-x64 EXE
+        shell: pwsh
+        env:
+          CLEAN_VERSION: ${{ steps.version.outputs.clean }}
+        run: |
+          $pubArgs = @(
+            "publish", "./WinXCleanup/WinXCleanup.csproj",
+            "-c", "Release",
+            "-r", "win-x64",
+            "-p:Platform=x64",
+            "-p:WindowsPackageType=None",
+            "-p:EnableMsixTooling=true",
+            "-p:SelfContained=true",
+            "-p:WindowsAppSDKSelfContained=true",
+            "-p:PublishSingleFile=true",
+            "-p:IncludeAllContentForSelfExtract=true",
+            "-p:EnableCompressionInSingleFile=true",
+            "-o", "./artifacts"
+          )
+
+          if (-not [string]::IsNullOrWhiteSpace($env:CLEAN_VERSION)) {
+            $pubArgs += "-p:Version=$($env:CLEAN_VERSION)"
+            $pubArgs += "-p:AssemblyVersion=$($env:CLEAN_VERSION).0"
+            $pubArgs += "-p:FileVersion=$($env:CLEAN_VERSION).0"
+          }
+
+          & dotnet @pubArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $exe = Get-ChildItem ./artifacts/*.exe | Select-Object -First 1
+          if (-not $exe) {
+            throw "No published .exe found in ./artifacts"
+          }
+
+          $target = "./artifacts/WinXCleanup-win-x64-portable.exe"
+          Move-Item -Path $exe.FullName -Destination $target -Force
+
+          $hash = (Get-FileHash -Path $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  WinXCleanup-win-x64-portable.exe" | Out-File -FilePath "$target.sha256" -Encoding ascii -NoNewline
+
+          $sizeMB = [math]::Round((Get-Item $target).Length / 1MB, 2)
+          Write-Host "Staged WinXCleanup-win-x64-portable.exe ($sizeMB MB)"
+          Write-Host "SHA-256: $hash"
+
+      - name: Upload downloadable build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WinXCleanup-win-x64-portable
+          path: |
+            ./artifacts/WinXCleanup-win-x64-portable.exe
+            ./artifacts/WinXCleanup-win-x64-portable.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.tag != '' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          prerelease: ${{ contains(steps.version.outputs.tag, '-') }}
+          files: |
+            ./artifacts/WinXCleanup-win-x64-portable.exe
+            ./artifacts/WinXCleanup-win-x64-portable.exe.sha256

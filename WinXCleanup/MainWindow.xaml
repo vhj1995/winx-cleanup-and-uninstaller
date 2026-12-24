@@ -1,0 +1,298 @@
+<Window
+    x:Class="WinXCleanup.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:ui="using:CommunityToolkit.WinUI"
+    xmlns:views="using:WinXCleanup.Views"
+    Title="WinX Cleanup Free - Disc Cleaner with Uninstaller">
+
+    <Grid x:Name="RootGrid">
+        <!-- ==================== SUBTLE AMBIENT MESH GRADIENT LAYER (Liquid Glass only) ==================== -->
+        <Canvas x:Name="AmbientMeshCanvas" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <Ellipse Width="600" Height="600" Canvas.Left="-140" Canvas.Top="-180" Opacity="0.9">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="{ThemeResource MeshOrb1Color}" Offset="0.0" />
+                        <GradientStop Color="#00000000" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="580" Height="580" Canvas.Left="620" Canvas.Top="-170" Opacity="0.85">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="{ThemeResource MeshOrb2Color}" Offset="0.0" />
+                        <GradientStop Color="#00000000" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="660" Height="520" Canvas.Left="100" Canvas.Top="410" Opacity="0.72">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="{ThemeResource MeshOrb3Color}" Offset="0.0" />
+                        <GradientStop Color="#00000000" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="540" Height="540" Canvas.Left="740" Canvas.Top="340" Opacity="0.78">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="{ThemeResource MeshOrb4Color}" Offset="0.0" />
+                        <GradientStop Color="#00000000" Offset="1.0" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Canvas>
+
+        <!-- Soft Canvas Tint Veil / Win10 Solid Fallback -->
+        <Rectangle x:Name="CanvasTintRect" IsHitTestVisible="False" Fill="{ThemeResource AppCanvasTint}" />
+
+        <!-- ==================== STRICT 4-ROW ROOT LAYOUT ==================== -->
+        <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+            <!-- Row 0: Custom Extended Titlebar -->
+            <Grid
+                Grid.Row="0"
+                MinHeight="48"
+                ColumnDefinitions="*,Auto,Auto,Auto"
+                Padding="20,6,148,6">
+                <Grid x:Name="TitleBarDragArea" Grid.Column="0" Background="Transparent" VerticalAlignment="Stretch">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <!-- App Icon Emblem -->
+                        <Image
+                            Source="ms-appx:///Assets/AppIcon.png"
+                            Width="26"
+                            Height="26"
+                            Stretch="Uniform"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            Text="WinX Cleanup"
+                            FontSize="13.5"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource GlassTextPrimary}"
+                            VerticalAlignment="Center" />
+                        <Border
+                            Background="{ThemeResource TitleBadgeBg}"
+                            BorderBrush="{ThemeResource TitleBadgeBorder}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="9,2.5"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                Text="Disk Cleaner &amp; Uninstaller"
+                                FontSize="10.5"
+                                FontWeight="Medium"
+                                Foreground="{ThemeResource TitleBadgeFg}" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Update Available Pill (visible when a newer GitHub Release exists) -->
+                <Button
+                    Grid.Column="1"
+                    Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisibility}}"
+                    Click="UpdateAvailableButton_Click"
+                    Background="{ThemeResource BadgeSafeBg}"
+                    BorderBrush="{ThemeResource BadgeSafeBorder}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="10,4"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    ToolTipService.ToolTip="View release notes and install update">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE896;" FontSize="11" Foreground="{ThemeResource BadgeSafeFg}" />
+                        <TextBlock
+                            Text="{Binding UpdatePillText}"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource BadgeSafeFg}" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Privilege Badge (shown only when elevated) -->
+                <Border
+                    Grid.Column="2"
+                    Background="{ThemeResource BadgeAdminBg}"
+                    BorderBrush="{ThemeResource BadgeAdminBorder}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="9,3"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    Visibility="{Binding IsElevated, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <FontIcon Glyph="&#xE730;" FontSize="10" Foreground="{ThemeResource BadgeAdminFg}" />
+                        <TextBlock Text="Admin" FontSize="10.5" FontWeight="SemiBold" Foreground="{ThemeResource BadgeAdminFg}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Appearance & Updates Settings Flyout Button -->
+                <Button
+                    x:Name="SettingsButton"
+                    Grid.Column="3"
+                    Style="{StaticResource GlassSubtleIconButtonStyle}"
+                    ToolTipService.ToolTip="Theme &amp; Update Settings"
+                    Padding="7"
+                    VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE713;" FontSize="14.5" Foreground="{ThemeResource GlassTextSecondary}" />
+                    <Button.Flyout>
+                        <Flyout x:Name="SettingsFlyout" Placement="BottomEdgeAlignedRight">
+                            <StackPanel Width="280" Spacing="14" Padding="4">
+                                <TextBlock
+                                    Text="Appearance &amp; Updates"
+                                    FontSize="14"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource GlassTextPrimary}" />
+
+                                <!-- Visual Style Picker -->
+                                <StackPanel Spacing="6">
+                                    <TextBlock
+                                        Text="Visual Style"
+                                        FontSize="11.5"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource GlassTextSecondary}" />
+                                    <RadioButtons x:Name="StyleRadioButtons" SelectionChanged="StyleRadioButtons_SelectionChanged">
+                                        <RadioButton Content="Liquid Glass (Frosted Acrylic)" Tag="LiquidGlass" />
+                                        <RadioButton Content="Modern Fluent (Windows 11)" Tag="ModernFluent" />
+                                    </RadioButtons>
+                                </StackPanel>
+
+                                <!-- Color Mode Picker -->
+                                <StackPanel Spacing="6">
+                                    <TextBlock
+                                        Text="Color Mode"
+                                        FontSize="11.5"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource GlassTextSecondary}" />
+                                    <ComboBox
+                                        x:Name="ColorModeCombo"
+                                        HorizontalAlignment="Stretch"
+                                        SelectionChanged="ColorModeCombo_SelectionChanged">
+                                        <ComboBoxItem Content="System default" Tag="System" />
+                                        <ComboBoxItem Content="Light" Tag="Light" />
+                                        <ComboBoxItem Content="Dark" Tag="Dark" />
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <Rectangle Height="1" Fill="{ThemeResource GlassDividerBrush}" />
+
+                                <!-- Updates Section -->
+                                <StackPanel Spacing="8">
+                                    <ToggleSwitch
+                                        Header="Auto-check for updates on startup"
+                                        IsOn="{Binding AutoCheckUpdates, Mode=TwoWay}"
+                                        OnContent="On"
+                                        OffContent="Off"
+                                        Margin="0" />
+
+                                    <Button
+                                        Style="{StaticResource GlassSecondaryButtonStyle}"
+                                        Click="CheckForUpdatesButton_Click"
+                                        IsEnabled="{Binding IsCheckingForUpdates, Converter={StaticResource InverseBool}}"
+                                        HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                            <ProgressRing
+                                                IsActive="{Binding IsCheckingForUpdates}"
+                                                Visibility="{Binding IsCheckingForUpdates, Converter={StaticResource BoolToVisibility}}"
+                                                Width="14"
+                                                Height="14" />
+                                            <FontIcon
+                                                Glyph="&#xE72C;"
+                                                FontSize="12.5"
+                                                Visibility="{Binding IsCheckingForUpdates, Converter={StaticResource InverseBoolToVisibility}}" />
+                                            <TextBlock Text="Check for Updates" FontSize="12.5" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <TextBlock
+                                        Text="{Binding UpdateStatusText}"
+                                        FontSize="11.5"
+                                        Foreground="{ThemeResource GlassTextTertiary}"
+                                        TextWrapping="Wrap" />
+
+                                    <Button
+                                        Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisibility}}"
+                                        Style="{StaticResource GlassPrimaryButtonStyle}"
+                                        Click="UpdateAvailableButton_Click"
+                                        Padding="12,7"
+                                        HorizontalAlignment="Stretch">
+                                        <TextBlock Text="{Binding UpdatePillText}" FontSize="12" Foreground="White" />
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+
+            <!-- Row 1: Post-Update Confirmation Banner (post-update launch) -->
+            <Border
+                Grid.Row="1"
+                Visibility="{Binding PostUpdateBannerMessage, Converter={StaticResource NullOrEmptyToVisibility}}"
+                Background="{ThemeResource BadgeSafeBg}"
+                BorderBrush="{ThemeResource BadgeSafeBorder}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,9"
+                Margin="28,4,28,0"
+                MaxWidth="1060"
+                HorizontalAlignment="Stretch">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource BadgeSafeFg}" VerticalAlignment="Center" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Text="{Binding PostUpdateBannerMessage}"
+                        FontSize="12.5"
+                        FontWeight="Medium"
+                        Foreground="{ThemeResource GlassTextPrimary}"
+                        VerticalAlignment="Center" />
+                    <Button
+                        Grid.Column="2"
+                        Style="{StaticResource GlassSubtleIconButtonStyle}"
+                        Command="{Binding DismissPostUpdateBannerCommand}"
+                        Padding="4"
+                        ToolTipService.ToolTip="Dismiss">
+                        <FontIcon Glyph="&#xE711;" FontSize="11.5" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Row 2: Proper iOS-Style Segmented Capsule Tab Switcher -->
+            <Grid Grid.Row="2" Margin="0,12,0,18" HorizontalAlignment="Stretch">
+                <controls:Segmented
+                    x:Name="TabSegmented"
+                    Width="360"
+                    HorizontalAlignment="Center"
+                    Style="{StaticResource iOSSegmentedStyle}"
+                    ItemContainerStyle="{StaticResource iOSSegmentedItemStyle}"
+                    ui:Effects.Shadow="{StaticResource SegmentedTrackShadow}"
+                    SelectedIndex="0"
+                    SelectionChanged="TabSegmented_SelectionChanged">
+                    <controls:SegmentedItem>
+                        <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xEDA2;" FontSize="13.5" />
+                            <TextBlock Text="Disk Cleaner" FontSize="13" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </controls:SegmentedItem>
+                    <controls:SegmentedItem>
+                        <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE71D;" FontSize="13.5" />
+                            <TextBlock Text="App Uninstaller" FontSize="13" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </controls:SegmentedItem>
+                </controls:Segmented>
+            </Grid>
+
+            <!-- Row 3: Strictly Mutually Exclusive Content Hosts -->
+            <Grid Grid.Row="3">
+                <Grid x:Name="DiskCleanerHost" Visibility="Visible">
+                    <views:DiskCleanerView x:Name="DiskCleanerTabView" />
+                </Grid>
+                <Grid x:Name="AppUninstallerHost" Visibility="Collapsed">
+                    <views:AppUninstallerView x:Name="AppUninstallerTabView" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

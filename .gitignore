@@ -1,0 +1,16 @@
+# .NET build artifacts
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+.vs/
+
+# Private code-signing certificates & secrets — NEVER commit these!
+*.pfx
+*.p12
+*.key
+*.snk
+certs/private/
+*.password
