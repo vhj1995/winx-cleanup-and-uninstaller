@@ -22,6 +22,16 @@
 
 **WinX Cleanup Free** is a fast, portable, single-executable Windows utility that combines safe storage cleaning with a Revo-style desktop app uninstaller and leftover scanner—with **zero background services**, **zero telemetry**, and a clean **iOS Liquid Glass + Windows 11 Mica/Acrylic** interface supporting adaptive Light and Dark modes.
 
+## Screenshots
+
+| Disk Cleaner (Liquid Glass Dark) | Disk Cleaner (Liquid Glass Light) |
+| :---: | :---: |
+| ![Disk Cleaner - Liquid Glass Dark](docs/screenshots/disk-cleaner-dark.png) | ![Disk Cleaner - Liquid Glass Light](docs/screenshots/disk-cleaner-light.png) |
+
+| App Uninstaller (Liquid Glass Dark) | Disk Cleaner (Modern Fluent Dark) |
+| :---: | :---: |
+| ![App Uninstaller - Liquid Glass Dark](docs/screenshots/app-uninstaller-dark.png) | ![Disk Cleaner - Modern Fluent Dark](docs/screenshots/modern-fluent-dark.png) |
+
 ## Features
 
 ### Disk Cleaner
