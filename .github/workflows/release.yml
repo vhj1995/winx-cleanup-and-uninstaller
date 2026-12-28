@@ -74,13 +74,17 @@ jobs:
             "-c", "Release",
             "-r", "win-x64",
             "-p:Platform=x64",
+            "-p:AssemblyName=WinXCleanup-win-x64-portable",
             "-p:WindowsPackageType=None",
             "-p:EnableMsixTooling=true",
             "-p:SelfContained=true",
             "-p:WindowsAppSDKSelfContained=true",
             "-p:PublishSingleFile=true",
+            "-p:IncludeNativeLibrariesForSelfExtract=true",
             "-p:IncludeAllContentForSelfExtract=true",
             "-p:EnableCompressionInSingleFile=true",
+            "-p:PublishTrimmed=false",
+            "-p:PublishReadyToRun=false",
             "-o", "./artifacts"
           )
 
@@ -93,13 +97,10 @@ jobs:
           & dotnet @pubArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          $exe = Get-ChildItem ./artifacts/*.exe | Select-Object -First 1
-          if (-not $exe) {
-            throw "No published .exe found in ./artifacts"
-          }
-
           $target = "./artifacts/WinXCleanup-win-x64-portable.exe"
-          Move-Item -Path $exe.FullName -Destination $target -Force
+          if (-not (Test-Path $target)) {
+            throw "Expected published executable not found at $target"
+          }
 
           $hash = (Get-FileHash -Path $target -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  WinXCleanup-win-x64-portable.exe" | Out-File -FilePath "$target.sha256" -Encoding ascii -NoNewline

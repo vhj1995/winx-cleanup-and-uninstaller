@@ -51,4 +51,26 @@
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
   </PropertyGroup>
+
+  <!-- Bundle resources.pri alongside <AssemblyName>.pri so unpackaged portable EXEs still launch if renamed (e.g., "file (1).exe" or auto-update overwrite) -->
+  <Target Name="IncludeFallbackResourcesPri"
+          BeforeTargets="GenerateSingleFileBundle;CopyFilesToPublishDirectory"
+          AfterTargets="ComputeFilesToPublish"
+          Condition="'$(WindowsPackageType)' == 'None'">
+    <PropertyGroup>
+      <_AppPriSource>$(TargetDir)$(AssemblyName).pri</_AppPriSource>
+      <_FallbackPriPath>$(IntermediateOutputPath)resources.pri</_FallbackPriPath>
+    </PropertyGroup>
+    <Copy SourceFiles="$(_AppPriSource)"
+          DestinationFiles="$(_FallbackPriPath)"
+          SkipUnchangedFiles="true"
+          Condition="Exists('$(_AppPriSource)')" />
+    <ItemGroup Condition="Exists('$(_FallbackPriPath)')">
+      <ResolvedFileToPublish Include="$(_FallbackPriPath)">
+        <RelativePath>resources.pri</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>false</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 </Project>
