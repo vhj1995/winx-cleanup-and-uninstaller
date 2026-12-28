@@ -54,8 +54,8 @@
 
   <!-- Bundle resources.pri alongside <AssemblyName>.pri so unpackaged portable EXEs still launch if renamed (e.g., "file (1).exe" or auto-update overwrite) -->
   <Target Name="IncludeFallbackResourcesPri"
-          BeforeTargets="GenerateSingleFileBundle;CopyFilesToPublishDirectory"
           AfterTargets="ComputeFilesToPublish"
+          BeforeTargets="_ComputeFilesToBundle;PrepareForBundle;_CopyFilesToPublishDirectory"
           Condition="'$(WindowsPackageType)' == 'None'">
     <PropertyGroup>
       <_AppPriSource>$(TargetDir)$(AssemblyName).pri</_AppPriSource>
@@ -71,6 +71,9 @@
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
         <ExcludeFromSingleFile>false</ExcludeFromSingleFile>
       </ResolvedFileToPublish>
+      <FilesToBundle Include="$(_FallbackPriPath)" Condition="'$(PublishSingleFile)' == 'true'">
+        <RelativePath>resources.pri</RelativePath>
+      </FilesToBundle>
     </ItemGroup>
   </Target>
 </Project>
